@@ -1,1 +1,1 @@
-* [Website Administration]
+* [Website Administration](Website Administration)
