@@ -10,7 +10,7 @@ act -P ubuntu-18.04=nektos/act-environments-ubuntu:18.04
 
 Use Playwright in your workflow like so:
 
-```shell script
+```yaml
 name: Build, Test and Deploy
 on:
   # run when the master branch is updated
