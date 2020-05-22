@@ -7,3 +7,48 @@ https://github.com/nektos/act#installation
 pull nektos/act-environments-ubuntu:18.04
 act -P ubuntu-18.04=nektos/act-environments-ubuntu:18.04
 ```
+
+Use Playwright in your workflow like so:
+
+```shell script
+name: Build, Test and Deploy
+on:
+  # run when the master branch is updated
+  push:
+    branches:
+      - master
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-18.04
+    if: "!(github.event.head_commit && contains(github.event.head_commit.message, 'ci skip'))"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+        with:
+          persist-credentials: false
+
+      - name: Install Playwright Dependencies
+        uses: microsoft/playwright-github-action@v1
+
+      - name: Install NPM Dependencies
+        run: npm install @qooxdoo/compiler playwright --no-save --no-package-lock
+
+      - name: Build API Viewer
+        run:  npx qx compile --target=build -v --clean
+
+      - name: Run Tests
+        run: |
+          (npx qx serve -t=build & ) | while read output; do
+            echo "$output"
+            if [[ $output == *"Web server started"* ]]; then break; fi;
+          done
+          node browser-tests.js
+
+      - name: Deploy API Viewer
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./compiled/build
+
+```
